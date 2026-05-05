@@ -1,0 +1,41 @@
+--  turbion: steam-turbine governor and overspeed-protection library.
+--  Targets bare-metal Ada 2012 with a thin POSIX shim used only for tests.
+--  The runtime profile assumed in production is Ravenscar; the library
+--  itself avoids dynamic allocation and tasking constructs that would
+--  preclude that profile.
+
+project Turbion is
+
+   for Languages use ("Ada");
+   for Source_Dirs use ("src", "src/protocols");
+   for Object_Dir use "obj";
+   for Library_Name use "turbion";
+   for Library_Kind use "static";
+   for Library_Dir use "lib";
+
+   type Build_Mode is ("debug", "release", "coverage");
+   Mode : Build_Mode := external ("BUILD_MODE", "release");
+
+   package Compiler is
+      case Mode is
+         when "debug" =>
+            for Default_Switches ("ada") use
+              ("-g", "-O0", "-gnata", "-gnatwa", "-gnatVa", "-gnatf",
+               "-fstack-check");
+         when "release" =>
+            --  -O2 is intentional: -O3 has historically caused the
+            --  fixed-point saturation helpers to be re-ordered around
+            --  volatile reads.  Do not raise without re-verification.
+            for Default_Switches ("ada") use
+              ("-O2", "-gnatn", "-gnatwa", "-gnatp");
+         when "coverage" =>
+            for Default_Switches ("ada") use
+              ("-g", "-O0", "-fprofile-arcs", "-ftest-coverage");
+      end case;
+   end Compiler;
+
+   package Builder is
+      for Default_Switches ("ada") use ("-j0");
+   end Builder;
+
+end Turbion;

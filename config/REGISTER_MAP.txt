@@ -1,0 +1,37 @@
+turbion :: Modbus holding-register map
+======================================
+
+Registers are 16-bit big-endian.  Values listed as "scaled" carry an
+implicit scale factor applied by the HMI side; the control kernel
+itself works in engineering units.
+
+Read-only (FC 3 / FC 4)
+-----------------------
+   0    Voted speed,            RPM,        unsigned
+   1    Channel-A speed,        RPM,        unsigned
+   2    Channel-B speed,        RPM,        unsigned
+   3    Channel-C speed,        RPM,        unsigned
+   4    MSV position,           % * 100,    unsigned
+   5    Generator load,         MW * 10,    signed (S15)
+   6    Bus frequency,          Hz * 100,   unsigned
+   7    Slip,                   mHz,        signed (S15)
+   8    Bearing vibration,      um pp,      unsigned
+   9    Lube oil pressure,      bar * 100,  unsigned
+  10    Trip latch state        bit-field   bit0 = tripped
+                                            bit1 = first-out=overspeed
+                                            bit2 = first-out=vibration
+                                            bit3 = first-out=oil
+                                            bit4 = first-out=vacuum
+                                            bit5 = first-out=quorum
+  11    Sequencer phase         enum        0=Off 1=TG 2=Roll 3=Sync
+                                            4=OnLine 5=Tripped
+
+Read/write (FC 6 / FC 16)
+-------------------------
+ 100    Load setpoint,          MW,         unsigned
+ 101    Frequency reference,    Hz * 100,   unsigned
+ 102    Operator ack            write 1 to clear OST after speed has
+                                dropped below 95% rated.
+ 103    Reset trip latch        write 1 to clear master trip after
+                                all causes have cleared.
+ 104    Mode request            same enum as register 11
